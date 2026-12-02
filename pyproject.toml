@@ -20,7 +20,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--basetemp=.qa/pytest"
+addopts = "--basetemp=.pytest-tmp"
 
 [tool.coverage.run]
 branch = true
@@ -29,7 +29,7 @@ source = ["url_monitor"]
 [tool.ruff]
 target-version = "py312"
 line-length = 88
-extend-exclude = [".qa", ".venv", "build"]
+extend-exclude = [".qa", ".pytest-tmp", ".venv", "build"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
