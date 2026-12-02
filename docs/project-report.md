@@ -1,57 +1,78 @@
 # Project 007/100 — URL Health Monitor
 
-Verification date: 2026-12-01. Curriculum status: implementation and local quality checks verified; publication and ecosystem synchronization must be confirmed by the release coordinator before the record becomes **Implemented**. Personal learning remains pending; do not mark **Completed**.
+**Result: PASS. Curriculum status: Implemented. Personal learning: pending.**
 
-## Application outcome
+This report records verified application publication and the consolidated 006–010 portfolio/index integration. It does not claim personal mastery or completion. Verification timestamps are recorded in UTC; the live check occurred at 2026-12-02T05:23:42.445Z.
 
-**Local application verification: PASS.** Built an installable Python 3.12 CLI with `url-monitor` and `python -m url_monitor` entry points. It accepts 1–20 explicit authorized HTTP(S) URLs, sends sequential HEAD requests once, and reports HTTP status, health classification, monotonic response-header latency, UTC check time and safe diagnostics.
+## Repository and verified release
 
-Classification distinguishes healthy 2xx, redirects 3xx, unhealthy 4xx/5xx, timeout, DNS, TLS, connection and protocol failures. Text and JSON preserve input order, use the same result records and provide aggregate counts. Exit codes distinguish healthy batches (0), nonhealthy results (1) and invalid input (2).
+- Public repository: [007-url-health-monitor](https://github.com/davidkairu1999/007-url-health-monitor). Owner: `davidkairu1999`; default branch: `main`.
+- Application release SHA: `7afd0b03dd85a09c27ab2e0dcda9c15b329417eb`.
+- Matching successful application CI: [run 46815851340](https://github.com/davidkairu1999/007-url-health-monitor/actions/runs/46815851340).
+- Published file hashes matched the local release tree; the release working tree was clean and synchronized.
+
+This report is an evidence-only follow-up to that verified application release. The consolidated batch handoff records the final report commit and its own matching CI after publication; the application evidence above remains tied to its exact tested revision.
+
+## Implemented features
+
+`url-monitor` and `python -m url_monitor` check up to 20 explicitly authorized endpoints using HEAD. Reports include HTTP status, health class, UTC timestamp and monotonic latency through response headers, with ordered text/JSON aggregates and meaningful exit statuses. Timeout, DNS, TLS, connection and protocol failures are distinct.
 
 ## Architecture and safety decisions
 
-Validation, network monitoring, reporting and argument handling are separated into small modules. The transport and both clocks can be injected for deterministic tests.
+URL validation normalizes explicit endpoints and separates request URLs from query-redacted display URLs. Sequential HEAD transport refuses redirects and retries, closes responses without reading bodies, measures elapsed time through headers and maps protocol/network outcomes into shared deterministic text/JSON reports.
 
-Every URL and timeout is validated before network activity. Credentials, fragments, unsafe controls, malformed hosts and invalid ports are rejected. Reports redact complete query strings; low-level exceptions and response headers are not echoed. Generic argparse errors prevent accidental token disclosure through malformed command arguments.
+- Use explicit HEAD requests, normal TLS verification, bounded socket timeouts, at most 20 URLs and no discovery, redirects or retries.
+- Validate all URLs before any request; reject userinfo, fragments and controls, and redact every query in reports.
+- Use mocked transport and owned local HTTP fixtures for automation; document that socket timeouts are not total deadlines.
 
-The client uses normal TLS verification, an explicit socket timeout, no environment proxy, no redirects and no automatic retries. It receives headers and closes responses without reading bodies. Independent failures remain result records rather than stopping the remaining batch. It neither discovers endpoints nor runs background checks, authentication tests, scraping, scans, notifications or uploads.
+## Observed verification
 
-## Observed quality results
+| Check | Actual result |
+|---|---|
+| Python / packaging | Python 3.12; src package; console and module entry points |
+| Automated tests | 90 passed |
+| Statement coverage | 211/213 = 99.06% |
+| Branch coverage | 60/60 = 100.00% |
+| Combined coverage | 99.27% |
+| Ruff lint and formatting | Passed |
+| Dependency consistency | Passed |
+| Pinned dependency vulnerability audit | Zero known findings at execution time |
+| Source distribution and wheel builds | Passed |
+| Clean installed wheel outside source checkout | Passed, including both entry points |
+| Synthetic end-to-end demonstration | Passed; intentional negative outcomes were checked |
 
-* **90 automated tests passed**, using mocked transports and owned local HTTP fixtures.
-* **99.06% statement coverage**: 211/213 statements.
-* **100.00% branch coverage**: 60/60 branches.
-* **99.27% combined coverage**: 271/273 statement/branch opportunities.
-* Ruff lint and formatting passed.
-* `pip check` passed; dependency audit found **0 known vulnerabilities across 39 pinned development dependencies**.
-* Source distribution and wheel builds passed.
-* A clean environment installed the wheel with no runtime dependencies, imported only the installed package, and ran both entry points from a working directory outside the source checkout.
-* The actual installed-wheel synthetic terminal demonstration is in `docs/demo.txt`; external live endpoint checks were not performed.
+A normal follow-up commit made the documented pytest command work in a fresh checkout without requiring an ignored parent directory. The matching application CI shown below passed after this fix.
 
-The module-launcher statements are exercised by separate subprocess checks but are not measured by the in-process coverage run. Measurements describe the tested revision and advisory data at audit time, not future guarantees.
+Actual installed-wheel loopback fixture transcript: healthy 200, unfollowed redirect 302 and unhealthy 503, aggregate counts, JSON and module entry point. No external endpoints were probed.
 
-## Release and integration evidence
+The [actual terminal transcript](demo.txt) and [rendered demonstration](demo.png) use only synthetic fixtures. No personal credentials, private downloads or unknown external test suites were used. The dependency audit is a time-specific advisory check, not a guarantee of future vulnerability absence.
 
-Intended authorized source: https://github.com/davidkairu1999/007-url-health-monitor
+## Shared publication evidence
 
-Publication commit, public ownership/visibility verification, matching successful GitHub Actions run, portfolio deployment and master-index update are pending release-coordinator verification. Do not substitute this intended URL for verified publication evidence until that work succeeds.
+- Portfolio commit: `195cc2d3bdaebe972f72e868933df8a25dd3e2d9`.
+- Matching successful validation/deployment: [run 46816537109](https://github.com/davidkairu1999/davidkairu1999.github.io/actions/runs/46816537109).
+- Local portfolio checks: npm ci, lint, TypeScript, 73 unit/component tests, production build and 20 browser/accessibility tests passed.
+- [Live portfolio](https://davidkairu1999.github.io/#project100): this record rendered Implemented with its verified source link and matching demonstration-image hash. All five new records passed; no browser errors or external browser requests were observed.
+- Master index commit: `e8eb56ba9d22a6866e10edc38d0f10492d5e7558`. [Published index](https://github.com/davidkairu1999/project100-index): remote README bytes matched the local file.
+- Curriculum totals: **10 Implemented / 100; 0 Completed / 100**. Project 000 is excluded.
+- All original IDs, titles, levels and ordering were preserved, along with prior progress records and learning flags. Projects 001–005, the home/profile repositories, global Git/authentication configuration and unrelated projects were not modified by this batch.
 
-The application work occurred only inside the authorized independent Project 007 repository. No author/account/authentication changes, commits or remote operations were performed by the implementation subtask. Earlier projects were read only for the pinned CI pattern and were not modified.
+## Learning artifacts and independent practice
 
-## Learning and independent work
+Read [architecture.md](architecture.md), [learning-guide.md](learning-guide.md), [verification.md](verification.md) and [demo.txt](demo.txt). The learning guide includes source-reading order, explanations, prediction/debugging exercises and interview questions.
 
-Architecture: `docs/architecture.md`. Learning guide: `docs/learning-guide.md`. Detailed checks: `docs/verification.md`.
+Reserved independent change: **`--max-latency-ms`: add a separate slow-health classification.** This feature is deliberately not implemented.
 
-Pending personal work: documentation review, a code walkthrough and an independently implemented change. The reserved challenge is **`--max-latency-ms`**, introducing a separate slow classification while preserving current error semantics, query redaction and no-retry/no-redirect behavior. The challenge is not implemented.
+Documentation review, personal code walkthrough and independently implemented change remain **pending**. All corresponding portfolio completion flags remain false.
 
 ## Draft résumé evidence
 
-Built an installable Python URL health CLI for up to 20 explicit endpoints, with header-only requests, monotonic timing, query-redacted text/JSON reports and distinct network-failure classification; verified 90 mocked/local-server tests with 99.06% statement and 100% branch coverage.
+Built a Python HTTP health CLI with header-only checks, monotonic latency, explicit failure classification and ordered JSON reporting; verified 90 synthetic tests and clean installed-wheel execution.
 
-Review this draft against personal understanding before using it. It records implemented work rather than claiming personal mastery or production deployment experience.
+Review this draft against personal understanding before using it. It describes implemented evidence, not independent mastery or production service experience.
 
-## Limitations and remaining work
+## Limitations and blockers
 
-HEAD status does not validate response content or destination health behind a redirect. Servers that reject HEAD report that status with no GET fallback. Socket timeouts are not total wall-clock deadlines; DNS and multiple operations can extend duration. Checks are sequential, paths/hosts remain visible and the command line itself can retain raw arguments in shell history. The tool is an educational explicit-check utility, not production availability monitoring or a safe service for accepting arbitrary untrusted remote input.
+Sequential, explicitly selected endpoints only. Socket timeouts are not total wall-clock deadlines. HEAD behavior can differ from GET, and a healthy HTTP response does not prove application correctness. No redirects, retries, monitoring service or notifications.
 
-No local application blocker remains. Publication, matching CI and shared integration require the coordinator's final verification. Personal learning remains pending.
+No implementation, publication or shared-integration blocker remains. Personal learning and the reserved challenge remain pending. Project 011 was not started.
