@@ -1,0 +1,47 @@
+PROJECT 007 — ACTUAL SYNTHETIC TERMINAL DEMONSTRATION
+Owned loopback HTTP fixture; no external endpoints contacted.
+Latencies and timestamps below are actual observations of this fixture.
+
+$ url-monitor check http://127.0.0.1:58627/healthy http://127.0.0.1:58627/redirect http://127.0.0.1:58627/unavailable
+HEALTHY http://127.0.0.1:58627/healthy
+  HTTP 200 | headers in 1.240 ms | 2026-12-02T04:54:14.776460+00:00
+REDIRECT http://127.0.0.1:58627/redirect
+  HTTP 302 | headers in 0.441 ms | 2026-12-02T04:54:14.777986+00:00
+  Redirect received; destination was not followed.
+UNHEALTHY http://127.0.0.1:58627/unavailable
+  HTTP 503 | headers in 0.352 ms | 2026-12-02T04:54:14.778467+00:00
+  The endpoint returned a client or server error status.
+Summary: total=3; healthy=1; redirect=1; unhealthy=1; timeout=0; dns_error=0; tls_error=0; connection_error=0; protocol_error=0
+Exit: 1
+
+$ python -I -m url_monitor check http://127.0.0.1:58627/healthy --format json
+{
+  "results": [
+    {
+      "url": "http://127.0.0.1:58627/healthy",
+      "status_code": 200,
+      "classification": "healthy",
+      "latency_ms": 0.987,
+      "checked_at": "2026-12-02T04:54:14.838324+00:00",
+      "detail": null
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "counts": {
+      "healthy": 1,
+      "redirect": 0,
+      "unhealthy": 0,
+      "timeout": 0,
+      "dns_error": 0,
+      "tls_error": 0,
+      "connection_error": 0,
+      "protocol_error": 0
+    }
+  }
+}
+Exit: 0
+
+$ python -I -m url_monitor --version
+url-monitor 1.0.0
+Exit: 0
